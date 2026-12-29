@@ -76,19 +76,26 @@ impl Drop for Slot<'_> {
     }
 }
 
-fn is_command(config: &Config, content: &str) -> bool {
-    let Some(rest) = content.trim_start().strip_prefix(config.prefix.as_str()) else {
-        return false;
-    };
-    let word = rest.split_whitespace().next().unwrap_or_default();
-    config
-        .commands
-        .iter()
-        .any(|command| command.eq_ignore_ascii_case(word))
+/// The word after the prefix, such as `deobf` in `.deobf`.
+fn command_word<'a>(config: &Config, content: &'a str) -> Option<&'a str> {
+    let rest = content.trim_start().strip_prefix(config.prefix.as_str())?;
+    rest.split_whitespace().next()
 }
 
 pub async fn handle(bot: Arc<Bot>, message: Message) {
-    if message.author.bot || !is_command(&bot.config, &message.content) {
+    if message.author.bot {
+        return;
+    }
+    let Some(word) = command_word(&bot.config, &message.content) else {
+        return;
+    };
+    let help = word.eq_ignore_ascii_case("help");
+    let deobfuscate = bot
+        .config
+        .commands
+        .iter()
+        .any(|command| command.eq_ignore_ascii_case(word));
+    if !help && !deobfuscate {
         return;
     }
     let channel = message.channel_id.get();
@@ -96,6 +103,13 @@ pub async fn handle(bot: Arc<Bot>, message: Message) {
         return;
     }
     let reply = message.id.get();
+    if help {
+        let body = replying(view::help(&bot.config), reply);
+        if let Err(error) = bot.rest.send(channel, &body).await {
+            eprintln!("[!] could not answer: {error:#}");
+        }
+        return;
+    }
     let attachment = message.attachments.first().or_else(|| {
         message
             .referenced_message
