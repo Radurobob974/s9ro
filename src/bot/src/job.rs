@@ -110,6 +110,11 @@ pub async fn handle(bot: Arc<Bot>, message: Message) {
         }
         return;
     }
+    let user = message.author.id.get();
+    if !bot.config.users.is_empty() && !bot.config.users.contains(&user) {
+        refuse(&bot, channel, reply, "This bot is private.").await;
+        return;
+    }
     let attachment = message.attachments.first().or_else(|| {
         message
             .referenced_message
@@ -121,7 +126,6 @@ pub async fn handle(bot: Arc<Bot>, message: Message) {
         return;
     }
     let attachment = attachment.unwrap();
-    let user = message.author.id.get();
     if !bot.busy.lock().unwrap().insert(user) {
         refuse(
             &bot,
