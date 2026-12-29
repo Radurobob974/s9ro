@@ -27,6 +27,8 @@ pub struct Config {
     pub timeout: u64,
     /// Channel ids the bot answers in; empty means everywhere.
     pub channels: Vec<u64>,
+    /// User ids that may deobfuscate; empty means everyone.
+    pub users: Vec<u64>,
     pub file_name: String,
     /// Shown in "This file was generated in ...s by <brand>".
     pub brand: String,
@@ -57,6 +59,7 @@ impl Default for Config {
             max_upload_mb: 10.0,
             timeout: 600,
             channels: Vec::new(),
+            users: Vec::new(),
             file_name: "deobfuscated.lua".to_owned(),
             brand: "soulzz :3".to_owned(),
             sponsor: String::new(),
@@ -128,6 +131,9 @@ impl Config {
         if let Some(prefix) = setting("PREFIX") {
             config.prefix = prefix.trim().to_owned();
         }
+        if let Some(users) = setting("ALLOWED_USERS") {
+            config.users = user_ids(&users)?;
+        }
         config.token = config.token.trim().trim_start_matches("Bot ").to_owned();
         ensure!(
             !discord || !config.token.is_empty(),
@@ -163,6 +169,18 @@ impl Config {
     }
 }
 
+/// Ids separated by commas or spaces. A typo stops the bot rather than
+/// opening it to everyone.
+fn user_ids(text: &str) -> Result<Vec<u64>> {
+    text.split(|c: char| c == ',' || c.is_whitespace())
+        .filter(|id| !id.is_empty())
+        .map(|id| {
+            id.parse()
+                .with_context(|| format!("ALLOWED_USERS: {id} is not a user id"))
+        })
+        .collect()
+}
+
 /// `KEY=value` lines; `#` starts a comment, and quotes around a value go.
 fn dotenv(text: &str) -> Vec<(String, String)> {
     text.lines()
@@ -185,6 +203,12 @@ fn dotenv(text: &str) -> Vec<(String, String)> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn allowed_users() {
+        assert_eq!(super::user_ids("12, 34 56").unwrap(), [12, 34, 56]);
+        assert!(super::user_ids("@soulzz").is_err());
+    }
+
     #[test]
     fn dotenv_lines() {
         let pairs =

@@ -16,6 +16,10 @@ max_upload_mb = 10
 # Channel ids the bot answers in. Empty means every channel.
 channels = []
 
+# User ids that may use .deobf. Empty means everyone. ALLOWED_USERS
+# (ids separated by commas) takes precedence.
+users = []
+
 file_name = "deobfuscated.lua"
 # Shown as "This file was generated in 4.9002s by soulzz :3".
 brand = "soulzz :3"
