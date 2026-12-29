@@ -274,7 +274,7 @@ mod tests {
 
     #[test]
     fn the_preview_starts_at_the_code() {
-        let text = "-- Deobfuscated by 2zvh | discord.gg/syncrypt\n\n-- note\nlocal function luraph_runtime1(...)\n\terror(\"x\")\nend\n\nlocal a = 1\n\nprint(a)\nb()\nc()\nd()\ne()\n";
+        let text = "-- Deobfuscated by soulzz | discord.gg/soulzz\n\n-- note\nlocal function luraph_runtime1(...)\n\terror(\"x\")\nend\n\nlocal a = 1\n\nprint(a)\nb()\nc()\nd()\ne()\n";
         let (lines, more) = preview(text, 5);
         assert_eq!(lines, ["local a = 1", "", "print(a)", "b()", "c()"]);
         assert_eq!(more, 2);

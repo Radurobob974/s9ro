@@ -58,7 +58,7 @@ impl Default for Config {
             timeout: 600,
             channels: Vec::new(),
             file_name: "deobfuscated.lua".to_owned(),
-            brand: "2zvh :3".to_owned(),
+            brand: "soulzz :3".to_owned(),
             sponsor: String::new(),
             emoji: Emoji::default(),
         }

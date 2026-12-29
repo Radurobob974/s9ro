@@ -17,8 +17,8 @@ max_upload_mb = 10
 channels = []
 
 file_name = "deobfuscated.lua"
-# Shown as "This file was generated in 4.9002s by 2zvh :3".
-brand = "2zvh :3"
+# Shown as "This file was generated in 4.9002s by soulzz :3".
+brand = "soulzz :3"
 
 # An optional last line under every message, in Discord markdown.
 # sponsor = "[Sponsored by Example](https://example.com) · Your text here"
