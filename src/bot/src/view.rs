@@ -223,6 +223,23 @@ pub fn refused(config: &Config, reason: &str) -> Value {
     )
 }
 
+/// What `.help` answers: the commands and how to send a file.
+pub fn help(config: &Config) -> Value {
+    let prefix = &config.prefix;
+    let commands: Vec<String> = config
+        .commands
+        .iter()
+        .map(|command| format!("`{prefix}{command}`"))
+        .collect();
+    let body = format!(
+        "{} · Deobfuscate\nAttach a `.lua`, `.luau` or `.txt` file (up to {} MB), or reply to a message that has one.\nSupports Luraph v14 and v15. Other scripts get a trace of what they do when run.\n\n`{prefix}help` · Show this message{}",
+        commands.join(" or "),
+        config.max_size_mb,
+        sponsor(config)
+    );
+    card(None, vec![text("### 📖 Bot commands"), line(), text(body)])
+}
+
 /// The first lines of the script, past the watermark, the comments on top
 /// and the stubs of Luraph's runtime, and how many lines come after them.
 pub fn preview(text: &str, count: usize) -> (Vec<String>, usize) {
@@ -287,6 +304,14 @@ mod tests {
         assert!(lines[0].ends_with('…'));
         assert_eq!(lines[1], "    y()");
         assert_eq!(more, 0);
+    }
+
+    #[test]
+    fn help_lists_the_commands() {
+        let body = help(&Config::default()).to_string();
+        for command in [".deobf", ".deob", ".help"] {
+            assert!(body.contains(command));
+        }
     }
 
     #[test]
