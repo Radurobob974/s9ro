@@ -33,7 +33,7 @@ The executable is `src\native\target\release\luraph-deob.exe` (`src/native/targe
 .\src\native\target\release\luraph-deob.exe C:\path\to\input.lua -o C:\path\to\output.lua
 ```
 
-Without `-o`, the result goes to an `output/` folder next to each input. A folder can be given instead of a file. Every output starts with the line `-- Deobfuscated by 2zvh | discord.gg/syncrypt`.
+Without `-o`, the result goes to an `output/` folder next to each input. A folder can be given instead of a file. Every output starts with the line `-- Deobfuscated by soulzz | discord.gg/soulzz`.
 
 The console shows only the detected format, the number of functions recovered and whether it worked, in colour (set `NO_COLOR` to turn colours off). `--verbose` shows every step. Exit code 0 means an output was written; look for `error("devirt:` in it to find parts that were not recovered.
 
